@@ -64,7 +64,7 @@ const PAGES = {
 };
 
 // A small line added above "A space to bloom" on the homepage (set to '' to turn off).
-const HERO_EYEBROW = "EVE · Women's Community · San Francisco";
+const HERO_EYEBROW = '';
 // Swap a phrase in the homepage intro so it names the city (set to null to turn off).
 const HERO_TEXT_SWAP = ["A women's community for learning", "A San Francisco women's community for learning"];
 
