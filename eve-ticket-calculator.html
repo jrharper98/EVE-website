@@ -105,14 +105,16 @@
   input[type="number"]{ -moz-appearance:textfield; }
   input::-webkit-outer-spin-button, input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
 
-  /* expense entry row */
-  .add-row{display:grid;grid-template-columns:1fr 118px auto;gap:8px;align-items:end;}
-  .add-row .amt-wrap{position:relative;}
+  /* dollar-prefixed inputs */
+  .amt-wrap{position:relative;}
   .amt-wrap .dollar{
-    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    position:absolute;left:13px;top:50%;transform:translateY(-50%);
     color:var(--olive);pointer-events:none;font-size:.95rem;
   }
   .amt-wrap input{padding-left:24px;}
+
+  /* expense entry row */
+  .add-row{display:grid;grid-template-columns:1fr 118px auto;gap:8px;align-items:end;}
 
   button{
     font-family:'Radley', serif;
@@ -156,8 +158,8 @@
   .total-row .label{font-style:italic;color:var(--olive);}
   .total-row .val{font-size:1.5rem;font-variant-numeric:tabular-nums;}
 
-  /* two small inputs side by side */
-  .field-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  /* responsive field grid (estimate / cushion / actual) */
+  .field-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:16px;}
   .hint{font-size:.76rem;color:var(--olive);font-style:italic;margin-top:5px;}
 
   /* hero price */
@@ -178,7 +180,13 @@
     font-size:5.5rem;line-height:.85;margin:4px 0 2px;
     color:var(--forest);
   }
-  .price-hero .note{font-style:italic;font-size:.92rem;color:var(--forest);opacity:.75;margin:0;}
+  .price-hero .note{font-style:italic;font-size:.92rem;color:var(--forest);opacity:.78;margin:0;}
+  .price-hero .breakdown{
+    display:inline-flex;gap:8px;align-items:baseline;flex-wrap:wrap;justify-content:center;
+    font-size:.92rem;color:var(--forest);opacity:.85;margin:0 0 4px;
+    font-variant-numeric:tabular-nums;
+  }
+  .price-hero .breakdown b{font-weight:400;border-bottom:1.5px solid rgba(61,79,46,.25);}
 
   /* profit block */
   .profit-block{text-align:center;padding:22px;}
@@ -194,6 +202,10 @@
   .profit-block.neg .amount{color:var(--terracotta);}
   .profit-block.zero .amount{color:var(--forest);}
   .profit-block .plain{font-style:italic;color:var(--forest);opacity:.8;margin:0;font-size:.95rem;}
+  .profit-block .cushion-note{
+    margin:10px 0 0;font-size:.8rem;color:var(--olive);
+    font-variant-numeric:tabular-nums;
+  }
 
   footer{text-align:center;color:var(--olive);font-style:italic;font-size:.8rem;margin-top:8px;}
 
@@ -224,7 +236,7 @@
   <header>
     <p class="eyebrow">EVE Events</p>
     <h1>Ticket Calculator</h1>
-    <p class="subtitle">Price it, break even, know your profit.</p>
+    <p class="subtitle">Cost it, cushion it, know your profit.</p>
   </header>
 
   <!-- EVENT -->
@@ -242,10 +254,12 @@
         <label for="expName">Item</label>
         <input type="text" id="expName" placeholder="Venue, catering, florals…">
       </div>
-      <div class="amt-wrap">
+      <div>
         <label for="expAmt">Cost</label>
-        <span class="dollar">$</span>
-        <input type="number" id="expAmt" placeholder="0.00" min="0" step="0.01">
+        <div class="amt-wrap">
+          <span class="dollar">$</span>
+          <input type="number" id="expAmt" placeholder="0.00" min="0" step="0.01">
+        </div>
       </div>
       <button class="btn-add" id="addExpense">Add</button>
     </div>
@@ -259,14 +273,22 @@
     </div>
   </section>
 
-  <!-- ATTENDEES -->
+  <!-- ATTENDANCE & PRICING -->
   <section class="card">
-    <p class="card-title">Attendance</p>
-    <div class="field-pair">
+    <p class="card-title">Attendance &amp; pricing</p>
+    <div class="field-grid">
       <div>
         <label for="estimate">Estimated attendees</label>
         <input type="number" id="estimate" value="10" min="1" step="1">
-        <p class="hint">Used to set the ticket price.</p>
+        <p class="hint">Sets the base cost per person.</p>
+      </div>
+      <div>
+        <label for="cushion">Cushion per ticket</label>
+        <div class="amt-wrap">
+          <span class="dollar">$</span>
+          <input type="number" id="cushion" value="5" min="0" step="0.5">
+        </div>
+        <p class="hint">Added to every ticket.</p>
       </div>
       <div>
         <label for="actual">Actual attendees</label>
@@ -280,7 +302,8 @@
   <div class="price-hero">
     <p class="label">Price per ticket</p>
     <p class="amount" id="ticketPrice">$0</p>
-    <p class="note" id="priceNote">Add expenses to calculate the break-even price.</p>
+    <p class="breakdown" id="priceBreakdown"></p>
+    <p class="note" id="priceNote">Add expenses to calculate the price per ticket.</p>
   </div>
 
   <!-- PROFIT -->
@@ -288,6 +311,7 @@
     <p class="label">Estimated profit</p>
     <p class="amount" id="profitAmount">$0.00</p>
     <p class="plain" id="profitPlain">Break-even at your estimated turnout.</p>
+    <p class="cushion-note" id="cushionNote"></p>
   </div>
 
   <!-- SAVED PROJECTIONS -->
@@ -313,25 +337,29 @@
   var expenses = []; // { id, name, amount }
   var nextId = 1;
 
-  var expName   = document.getElementById('expName');
-  var expAmt    = document.getElementById('expAmt');
-  var addBtn    = document.getElementById('addExpense');
-  var listEl    = document.getElementById('expenseList');
-  var emptyMsg  = document.getElementById('emptyMsg');
-  var totalEl   = document.getElementById('totalExpenses');
-  var estimateEl= document.getElementById('estimate');
-  var actualEl  = document.getElementById('actual');
-  var priceEl   = document.getElementById('ticketPrice');
-  var priceNote = document.getElementById('priceNote');
+  var expName    = document.getElementById('expName');
+  var expAmt     = document.getElementById('expAmt');
+  var addBtn     = document.getElementById('addExpense');
+  var listEl     = document.getElementById('expenseList');
+  var emptyMsg   = document.getElementById('emptyMsg');
+  var totalEl    = document.getElementById('totalExpenses');
+  var estimateEl = document.getElementById('estimate');
+  var cushionEl  = document.getElementById('cushion');
+  var actualEl   = document.getElementById('actual');
+  var priceEl    = document.getElementById('ticketPrice');
+  var breakdownEl= document.getElementById('priceBreakdown');
+  var priceNote  = document.getElementById('priceNote');
   var profitBlock  = document.getElementById('profitBlock');
   var profitAmount = document.getElementById('profitAmount');
   var profitPlain  = document.getElementById('profitPlain');
+  var cushionNote  = document.getElementById('cushionNote');
+
+  var DEFAULT_CUSHION = 5; // EVE standing rule: $5 on every ticket
 
   function money(n){
     return '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
   }
   function moneyShort(n){
-    // no cents if whole, for the big hero number
     var whole = Math.round(n * 100) / 100;
     if (whole % 1 === 0) return '$' + whole.toLocaleString('en-US');
     return '$' + whole.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -382,45 +410,64 @@
     totalEl.textContent = money(total);
 
     var estimate = parseFloat(estimateEl.value) || 0;
+    var cushion  = parseFloat(cushionEl.value);
+    if (isNaN(cushion) || cushion < 0) cushion = 0;
     var actual   = parseFloat(actualEl.value);
     if (isNaN(actual)) actual = 0;
 
-    // ---- Ticket price = expenses / estimate ----
-    var price = (estimate > 0) ? (total / estimate) : 0;
+    // ---- Cost per person = expenses / estimate; ticket price = cost + cushion ----
+    var costPer = (estimate > 0) ? (total / estimate) : 0;
+    var price   = costPer + cushion;
 
-    if (total <= 0){
-      priceEl.textContent = '$0';
-      priceNote.textContent = 'Add expenses to calculate the break-even price.';
-    } else if (estimate <= 0){
-      priceEl.textContent = '—';
+    if (estimate <= 0){
+      priceEl.textContent = '\u2014';
+      breakdownEl.innerHTML = '';
       priceNote.textContent = 'Set an estimated attendee count above 0.';
     } else {
       priceEl.textContent = moneyShort(price);
-      priceNote.textContent = 'Break-even across ' + estimate + ' attendee' + (estimate === 1 ? '' : 's') + '.';
+      breakdownEl.innerHTML =
+        '<span>' + money(costPer) + ' cost</span>' +
+        '<span>+</span>' +
+        '<b>' + money(cushion) + ' cushion</b>';
+      if (total <= 0){
+        priceNote.textContent = 'No expenses yet — this is just your cushion.';
+      } else {
+        priceNote.textContent = 'Base cost spread across ' + estimate + ' attendee' + (estimate === 1 ? '' : 's') + '.';
+      }
     }
 
     // ---- Profit = actual * price - expenses ----
-    var profit = actual * price - total;
+    var usablePrice = (estimate > 0) ? price : 0;
+    var profit = actual * usablePrice - total;
     var rounded = Math.round(profit * 100) / 100;
 
     profitAmount.textContent = (rounded < 0 ? '\u2212' : '') + money(Math.abs(rounded));
 
     profitBlock.classList.remove('pos','neg','zero');
+    if (estimate <= 0){
+      profitBlock.classList.add('zero');
+      profitPlain.textContent = 'Set an estimated attendee count to project profit.';
+      cushionNote.textContent = '';
+      return;
+    }
+
     if (rounded > 0.004){
       profitBlock.classList.add('pos');
-      profitPlain.textContent = 'You net this if ' + actual + ' attend (' +
-        (actual - estimate) + ' over your estimate).';
+      profitPlain.textContent = 'You net this with ' + actual + ' attendee' + (actual === 1 ? '' : 's') + '.';
     } else if (rounded < -0.004){
       profitBlock.classList.add('neg');
-      profitPlain.textContent = 'You come up short if only ' + actual + ' attend (' +
-        (estimate - actual) + ' under your estimate).';
+      profitPlain.textContent = 'You come up short with only ' + actual + ' attendee' + (actual === 1 ? '' : 's') + '.';
     } else {
       profitBlock.classList.add('zero');
-      if (total <= 0){
-        profitPlain.textContent = 'Add expenses and an attendee count to project profit.';
-      } else {
-        profitPlain.textContent = 'You break even at ' + actual + ' attendee' + (actual === 1 ? '' : 's') + '.';
-      }
+      profitPlain.textContent = 'You break even at ' + actual + ' attendee' + (actual === 1 ? '' : 's') + '.';
+    }
+
+    // show how much of the profit the cushion itself contributes
+    if (cushion > 0 && actual > 0){
+      cushionNote.textContent = 'Cushion adds ' + money(cushion * actual) +
+        ' across ' + actual + ' ticket' + (actual === 1 ? '' : 's') + '.';
+    } else {
+      cushionNote.textContent = '';
     }
   }
 
@@ -439,7 +486,6 @@
 
   addBtn.addEventListener('click', addExpense);
 
-  // Enter key in either expense field adds the expense
   [expName, expAmt].forEach(function(el){
     el.addEventListener('keydown', function(ev){
       if (ev.key === 'Enter'){ ev.preventDefault(); addExpense(); }
@@ -447,6 +493,7 @@
   });
 
   estimateEl.addEventListener('input', recalc);
+  cushionEl.addEventListener('input', recalc);
   actualEl.addEventListener('input', recalc);
 
   recalc();
@@ -503,6 +550,8 @@
     var exps = Array.isArray(row.expenses) ? row.expenses : [];
     expenses = exps.map(function(e){ return { id: nextId++, name: e.name || '', amount: parseFloat(e.amount) || 0 }; });
     estimateEl.value = row.estimate || 0;
+    // Cushion isn't stored per-projection — apply the current $5 EVE rule on load.
+    cushionEl.value = (row.cushion != null) ? row.cushion : DEFAULT_CUSHION;
     actualEl.value = row.actual || 0;
     recalc();
     setStatus('Loaded “' + (row.name || 'untitled') + '”.');
