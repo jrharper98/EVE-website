@@ -66,6 +66,7 @@ canvas{border-radius:4px;display:block;max-width:100%;}
   <button class="tab" id="tab-event">Event Flyer</button>
   <button class="tab" id="tab-blank">Blank (3:4)</button>
 </div>
+<div id="sync-status" role="status" style="font-size:12px;color:#DCF2C2;text-align:center;min-height:18px;line-height:18px;margin:-6px 0 10px;"></div>
 <div class="layout">
   <div class="panel">
 
@@ -247,7 +248,8 @@ to bloom.</textarea>
     <button class="savebtn" id="exportbtn" style="background:#DABAF5;color:#2a3d20;margin-top:8px;">Export layout (for Claude)</button>
     <div class="hint">Copies this template's exact layout as code you can paste to Claude to set as the default.</div>
     <button class="savebtn" id="importbtn" style="background:transparent;border:1px solid #DABAF5;color:#DABAF5;margin-top:8px;">Import layout</button>
-    <div class="hint">Paste an exported layout to load it back in. Photos aren't part of an export.</div>
+    <div class="hint">Paste an exported layout to make it this template's default for you and Ashley, on every device. Photos aren't included.</div>
+    <div id="restore-wrap" style="display:none;"><button class="del-btn" id="restorebtn">Restore original default</button></div>
   </div>
 
   <div class="preview">
@@ -741,7 +743,7 @@ function render(){
   drawDividers();
   saturateCanvas(canvas,SATURATION);
   if(dragging||resizing) drawAlignGuides();
-  updateBgBtns();
+  updateBgBtns(); updateRestoreBtn();
 }
 
 function drawAlignGuides(){
@@ -1415,7 +1417,7 @@ function nameLooseEventText(els){
   claim('Instagram line',/instagram/i);
   claim('Address',/^\s*\d+\s+\S+/);
 }
-function applyLayout(L){
+function setLayout(L){
   var key=L.tab+'_'+L.slide, old=elements[key]||[];
   // keep photos already uploaded to this template, matched in order
   var photos=old.filter(function(e){return e.isImage&&e.img;}).map(function(e){return e.img;});
@@ -1439,9 +1441,124 @@ function applyLayout(L){
       if((v=textOf('Body text'))!=null) t.body=v;
     }
   }
+}
+function applyLayout(L){
+  setLayout(L);
   document.getElementById('tab-'+L.tab).click();
   if(L.tab==='tips'){ currentSlide=L.slide; buildTipsNav(); updateItemList(); render(); }
   window.scrollTo(0,0); // bring the loaded design into view
+}
+// ── SHARED DEFAULTS (Supabase, same staff sign-in as the Employee Portal) ──
+var SB_URL='https://uengklmhmskuiuzpvntu.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlbmdrbG1obXNrdWl1enB2bnR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0MzMwODAsImV4cCI6MjA5OTAwOTA4MH0.BrCD0RJhcjXi_OX8kBxMI3fFGVgFeByuRaA7klhYvqc';
+var SIGN_IN='Sign in through the Employee Portal, then come back here';
+var sb=null;
+var shared={};    // template key -> layout text saved in Supabase
+var baseline={};  // template key -> layout text as last loaded, to tell if there are unsaved edits
+var unshared={}; // templates whose import couldn't be saved; keep that warning up
+var syncSeq=0;    // a save or restore makes any older fetch out of date
+var origTips=JSON.parse(JSON.stringify(tips)), origBg=JSON.parse(JSON.stringify(bgColors));
+
+function syncStatus(msg,warn){
+  var el=document.getElementById('sync-status');
+  el.textContent=msg||''; el.style.color=warn?'#F0DC6A':'#DCF2C2';
+}
+function splitKey(key){ var i=key.lastIndexOf('_'); return {tab:key.slice(0,i),slide:parseInt(key.slice(i+1),10)}; }
+function layoutText(key){
+  var t=currentTab, n=currentSlide, k=splitKey(key);
+  currentTab=k.tab; currentSlide=k.slide;
+  try{ return exportLayout(); } finally{ currentTab=t; currentSlide=n; }
+}
+function builtInLayout(key){
+  var k=splitKey(key);
+  if(k.tab==='tips') tips[k.slide]=JSON.parse(JSON.stringify(origTips[k.slide]));
+  return {tab:k.tab,slide:k.slide,bg:origBg[key]||'#F7F5EC',els:defaultElements(k.tab,k.slide)};
+}
+function allKeys(){
+  var out=[];
+  tabIds.forEach(function(t){ for(var i=0;i<(t==='tips'?tips.length:1);i++) out.push(t+'_'+i); });
+  return out;
+}
+function updateRestoreBtn(){
+  document.getElementById('restore-wrap').style.display=shared[ekey()]?'block':'none';
+}
+async function isSignedIn(){
+  var r=await sb.auth.getSession();
+  return !!(r.data && r.data.session);
+}
+async function pullShared(){
+  if(!sb) return;
+  var seq=++syncSeq;
+  try{
+    if(!(await isSignedIn())){ syncStatus('Showing the original templates. '+SIGN_IN+' to load your shared ones.',true); return; }
+    var res=await sb.from('studio_templates').select('key,layout');
+    if(res.error) throw res.error;
+    if(seq!==syncSeq) return;
+    var next={}, waiting=[], bad=0;
+    res.data.forEach(function(r){ next[r.key]=r.layout; });
+    allKeys().forEach(function(key){
+      if(next[key]===shared[key]) return;
+      if(layoutText(key)!==baseline[key]){ waiting.push(key); return; } // never replace unsaved edits
+      try{
+        var L=next[key]?parseLayout(next[key]):builtInLayout(key), k=splitKey(key);
+        L.tab=k.tab; L.slide=k.slide;
+        setLayout(L);
+      }catch(e){ bad++; return; } // unreadable save: keep what's showing
+      if(next[key]) shared[key]=next[key]; else delete shared[key];
+      baseline[key]=layoutText(key);
+      if(key===ekey()){
+        selectedIdx=-1; dragging=false; resizing=false;
+        if(currentTab==='tips') buildTipsNav();
+        updateSelControls(); render();
+      }
+    });
+    updateRestoreBtn();
+    if(Object.keys(unshared).length) return;
+    if(waiting.length) syncStatus('A newer shared version of '+waiting.map(function(k){return pvLabels[splitKey(k).tab].replace(/ \(.*/,'');}).filter(function(n,i,a){return a.indexOf(n)===i;}).join(', ')+' is available. Export your edits, then refresh to load it.',true);
+    else if(bad) syncStatus('One shared template couldn\u2019t be read, so its last good version is showing.',true);
+    else syncStatus('Shared templates are up to date.');
+  }catch(e){ syncStatus('Couldn\u2019t load your shared templates. Check your connection and refresh.',true); }
+}
+async function shareCurrent(){
+  var key=ekey(), text=layoutText(key), notShared='Loaded here only, not saved as the shared default. ';
+  unshared[key]=true;
+  if(!sb){ syncStatus(notShared+'Check your connection, refresh and import it again.',true); return; }
+  syncSeq++;
+  syncStatus('Saving as the shared default\u2026');
+  try{
+    if(!(await isSignedIn())){ syncStatus(notShared+SIGN_IN+' and import it again.',true); return; }
+    var res=await sb.from('studio_templates').upsert({key:key,layout:text,updated_at:new Date().toISOString()}).select('key');
+    if(res.error || !res.data || !res.data.length) throw res.error||new Error('not saved');
+    syncSeq++;
+    delete unshared[key]; shared[key]=text; baseline[key]=text; updateRestoreBtn();
+    syncStatus('Saved. This is now the default for everyone.');
+  }catch(e){ syncStatus(notShared+'Check your connection and import it again.',true); }
+}
+document.getElementById('restorebtn').addEventListener('click',async function(){
+  if(!window.confirm('Go back to the original default for this template, for everyone? This removes the shared layout and any changes since.')) return;
+  var key=ekey(), fail='Couldn\u2019t restore the original. ';
+  syncSeq++;
+  try{
+    if(!(await isSignedIn())){ syncStatus(fail+SIGN_IN+' and try again.',true); return; }
+    var res=await sb.from('studio_templates').delete().eq('key',key).select('key');
+    if(res.error) throw res.error;
+    syncSeq++;
+    delete shared[key]; delete unshared[key];
+    setLayout(builtInLayout(key)); baseline[key]=layoutText(key);
+    if(key===ekey()){ selectedIdx=-1; if(currentTab==='tips') buildTipsNav(); updateSelControls(); render(); }
+    syncStatus('Original default restored for everyone.');
+  }catch(e){ syncStatus(fail+'Check your connection and try again.',true); }
+});
+function startSync(){
+  allKeys().forEach(function(k){ baseline[k]=layoutText(k); });
+  syncStatus('Loading shared templates\u2026');
+  var sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
+  sc.onload=function(){ sb=window.supabase.createClient(SB_URL,SB_KEY); pullShared(); };
+  sc.onerror=function(){ syncStatus('You\u2019re offline, so these are the original templates. Refresh when you\u2019re connected.',true); };
+  document.head.appendChild(sc);
+  // coming back to this tab picks up anything Ashley or another device changed
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) pullShared(); });
 }
 document.getElementById('importbtn').addEventListener('click',function(){
   var ov=document.createElement('div');
@@ -1453,7 +1570,7 @@ document.getElementById('importbtn').addEventListener('click',function(){
   ttl.textContent='Import a layout';
   ttl.style.cssText="font-family:'LavenderLullaby',cursive;font-size:30px;color:#DCF2C2;margin-bottom:8px;";
   var sub=document.createElement('div');
-  sub.textContent='Paste an export below. It replaces what\u2019s on that template now, so export your current version first if you want to keep it.';
+  sub.textContent='Paste an export below. It becomes that template\u2019s default for everyone who uses the studio, so export the current version first if you want to keep it.';
   sub.style.cssText='font-size:12px;color:#DCF2C2;opacity:0.7;margin-bottom:10px;line-height:1.5;';
   var ta=document.createElement('textarea');
   ta.setAttribute('aria-label','Exported layout');
@@ -1473,7 +1590,7 @@ document.getElementById('importbtn').addEventListener('click',function(){
   go.addEventListener('click',function(){
     var L;
     try{ L=parseLayout(ta.value); }catch(e){ err.textContent=e.message; return; }
-    close(); applyLayout(L);
+    close(); applyLayout(L); shareCurrent();
   });
   closeb.addEventListener('click',close);
   row.appendChild(go); row.appendChild(closeb);
@@ -1550,6 +1667,7 @@ if(printBtn) printBtn.addEventListener('click',function(){
 
 
 function init(){
+  startSync();
   updateItemList(); render();
   if(document.fonts){
     if(document.fonts.ready){ document.fonts.ready.then(function(){ render(); }); }
