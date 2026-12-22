@@ -2183,10 +2183,20 @@
         <input class="eve-in" name="su_name" type="text" placeholder="Full name" required="" style="padding:13px 16px; border:1px solid #E4D3A0; border-radius:10px; background:#fff; font-size:15px; color:#3d4f2e;">
         <input class="eve-in" name="su_email" type="email" placeholder="Email address" required="" style="padding:13px 16px; border:1px solid #E4D3A0; border-radius:10px; background:#fff; font-size:15px; color:#3d4f2e;">
         <input class="eve-in" name="su_phone" type="tel" placeholder="Phone (optional)" style="padding:13px 16px; border:1px solid #E4D3A0; border-radius:10px; background:#fff; font-size:15px; color:#3d4f2e;">
+        <sc-if value="{{ selectedHasFriend }}">
+        <fieldset style="border:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;">
+          <legend style="font-size:13px; letter-spacing:.04em; color:#6a6a55; margin-bottom:6px; padding:0;">Choose your ticket</legend>
+          <label style="display:flex; align-items:center; gap:12px; padding:13px 16px; border:1px solid #E4D3A0; border-radius:10px; background:#fff; font-size:15px; color:#3d4f2e; cursor:pointer;"><input type="radio" name="su_ticket" value="single" sc-camel-on-change="{{ pickTicket }}" checked="{{ ticketSingle }}" style="accent-color:#8EA86F; width:18px; height:18px; margin:0;"><span>Single &middot; <strong>{{ selectedSinglePrice }}</strong></span></label>
+          <label style="display:flex; align-items:center; gap:12px; padding:13px 16px; border:1px solid #E4D3A0; border-radius:10px; background:#fff; font-size:15px; color:#3d4f2e; cursor:pointer;"><input type="radio" name="su_ticket" value="friend" sc-camel-on-change="{{ pickTicket }}" checked="{{ ticketFriend }}" style="accent-color:#8EA86F; width:18px; height:18px; margin:0;"><span>Bring a friend (you + 1) &middot; <strong>{{ selectedFriendPrice }}</strong></span></label>
+          <div style="font-size:13px; font-style:italic; color:#6a6a55;">Coming with a bigger group? Sign up once for each pair or extra guest.</div>
+        </fieldset>
+        </sc-if>
+        <sc-if value="{{ selectedNoFriend }}">
         <div style="display:grid; grid-template-columns:1fr; gap:6px;">
           <label style="font-size:13px; letter-spacing:.04em; color:#6a6a55;">Number attending (including you)</label>
           <input class="eve-in" name="su_party" type="number" min="1" value="1" style="padding:13px 16px; border:1px solid #E4D3A0; border-radius:10px; background:#fff; font-size:15px; color:#3d4f2e;">
         </div>
+        </sc-if>
         <textarea class="eve-in" name="su_note" rows="2" placeholder="Anything we should know? (allergies, accessibility…)" style="padding:13px 16px; border:1px solid #E4D3A0; border-radius:10px; background:#fff; font-size:15px; color:#3d4f2e; resize:vertical;"></textarea>
         <sc-if value="{{ hasSignupError }}" hint-placeholder-val="{{ false }}">
           <div style="background:#FBEAE7; border:1px solid #E0A59C; border-radius:10px; padding:12px 14px; font-size:14px; color:#8c3a2e;">{{ signupError }}</div>
@@ -2354,9 +2364,12 @@
       </div>
       <div style="background:#F3ECFA; border:1px solid #DABAF5; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
         <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#7d5ea6; margin-bottom:10px;">Pricing</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
           <label style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#8a6f2a;">Register in advance ($)
             <input class="eve-in" type="number" min="0" step="0.01" data-field="price_advance" sc-camel-on-input="{{ editEventDraft }}" value="{{ evDraft.price_advance }}" style="display:block; width:100%; margin-top:4px; border:1px solid #E4D3A0; border-radius:8px; background:#fff; font-size:14px; color:#3d4f2e; padding:10px 8px;">
+          </label>
+          <label style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#8a6f2a;">Bring a friend, 2 tickets ($)
+            <input class="eve-in" type="number" min="0" step="0.01" data-field="price_advance_double" sc-camel-on-input="{{ editEventDraft }}" value="{{ evDraft.price_advance_double }}" style="display:block; width:100%; margin-top:4px; border:1px solid #E4D3A0; border-radius:8px; background:#fff; font-size:14px; color:#3d4f2e; padding:10px 8px;">
           </label>
           <label style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#8a6f2a;">At the door ($)
             <input class="eve-in" type="number" min="0" step="0.01" data-field="price_door" sc-camel-on-input="{{ editEventDraft }}" value="{{ evDraft.price_door }}" style="display:block; width:100%; margin-top:4px; border:1px solid #E4D3A0; border-radius:8px; background:#fff; font-size:14px; color:#3d4f2e; padding:10px 8px;">
@@ -2684,8 +2697,8 @@ class Component extends DCLogic {
   toDbExpense(x){ return { date: x.date || null, vendor: x.vendor, amount: parseFloat(x.amount) || 0, category: x.category, pay_method: x.payMethod, note: x.note, receipt_url: x.receipt_url || null }; }
   toDbIncome(x){ return { type: x.type, source: x.source, amount: parseFloat(x.amount) || 0, date: x.date || null, note: x.note, receipt_url: x.receipt_url || null }; }
   // ---- events / signups ----
-  mapEvent(r){ return { id: r.id, title: r.title || '', category: r.category || 'Learn & Grow', description: r.description || '', event_date: r.event_date || '', start_time: r.start_time || '', end_time: r.end_time || '', location: r.location || '', location_detail: r.location_detail || '', capacity: r.capacity == null ? '' : String(r.capacity), price_advance: r.price_advance == null ? '' : String(r.price_advance), price_door: r.price_door == null ? '' : String(r.price_door), venmo: r.venmo || 'EVE-community', rsvp_deadline: r.rsvp_deadline || '', image_url: r.image_url || '', status: r.status || 'draft' }; }
-  toDbEvent(e){ return { title: e.title, category: e.category, description: e.description, event_date: e.event_date || null, start_time: e.start_time, end_time: e.end_time, location: e.location, location_detail: e.location_detail, capacity: e.capacity === '' ? null : (parseInt(e.capacity, 10) || null), price_advance: e.price_advance === '' ? null : (parseFloat(e.price_advance) || 0), price_door: e.price_door === '' ? null : (parseFloat(e.price_door) || 0), venmo: e.venmo || 'EVE-community', rsvp_deadline: e.rsvp_deadline || null, image_url: e.image_url || '', status: e.status || 'draft', updated_at: new Date().toISOString() }; }
+  mapEvent(r){ return { id: r.id, title: r.title || '', category: r.category || 'Learn & Grow', description: r.description || '', event_date: r.event_date || '', start_time: r.start_time || '', end_time: r.end_time || '', location: r.location || '', location_detail: r.location_detail || '', capacity: r.capacity == null ? '' : String(r.capacity), price_advance: r.price_advance == null ? '' : String(r.price_advance), price_door: r.price_door == null ? '' : String(r.price_door), price_advance_double: r.price_advance_double == null ? '' : String(r.price_advance_double), has_dbl_col: Object.prototype.hasOwnProperty.call(r, 'price_advance_double'), venmo: r.venmo || 'EVE-community', rsvp_deadline: r.rsvp_deadline || '', image_url: r.image_url || '', status: r.status || 'draft' }; }
+  toDbEvent(e){ const o = { title: e.title, category: e.category, description: e.description, event_date: e.event_date || null, start_time: e.start_time, end_time: e.end_time, location: e.location, location_detail: e.location_detail, capacity: e.capacity === '' ? null : (parseInt(e.capacity, 10) || null), price_advance: e.price_advance === '' ? null : (parseFloat(e.price_advance) || 0), price_door: e.price_door === '' ? null : (parseFloat(e.price_door) || 0), venmo: e.venmo || 'EVE-community', rsvp_deadline: e.rsvp_deadline || null, image_url: e.image_url || '', status: e.status || 'draft', updated_at: new Date().toISOString() }; if (e.has_dbl_col || (e.price_advance_double !== '' && e.price_advance_double != null)) o.price_advance_double = (e.price_advance_double === '' || e.price_advance_double == null) ? null : (parseFloat(e.price_advance_double) || 0); return o; }
   mapSignup(r){ return { id: r.id, event_id: r.event_id, name: r.name || '', email: r.email || '', phone: r.phone || '', party_size: r.party_size == null ? 1 : r.party_size, note: r.note || '', attended: r.attended !== false, created_at: r.created_at }; }
 
   async loadAll() {
@@ -3209,7 +3222,7 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
   EVENT_CATEGORIES = ['Learn & Grow', 'Luxury & Pampering', 'Career & Networking'];
   blankEvent() {
     return { id: null, title: '', category: 'Learn & Grow', description: '', event_date: '', start_time: '', end_time: '',
-             location: '', location_detail: '', capacity: '', price_advance: '', price_door: '', venmo: 'EVE-community',
+             location: '', location_detail: '', capacity: '', price_advance: '', price_door: '', price_advance_double: '', venmo: 'EVE-community',
              rsvp_deadline: '', image_url: '', status: 'draft' };
   }
   newEvent = () => this.setState({ modal: 'eventedit', eventDraft: this.blankEvent() });
@@ -3298,8 +3311,8 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
     if (date || time) lines.push('When: ' + [date, time].filter(Boolean).join(' · '));
     const where = [ev.location, ev.location_detail].filter(Boolean).join(', ');
     if (where) lines.push('Where: ' + where);
-    const adv = money(ev.price_advance), door = money(ev.price_door);
-    if (adv || door) lines.push('Tickets: ' + [adv ? adv + ' in advance' : '', door ? door + ' at the door' : ''].filter(Boolean).join(' · ') + ' (Venmo @' + (ev.venmo || 'EVE-community') + ')');
+    const adv = money(ev.price_advance), door = money(ev.price_door), dbl = money(ev.price_advance_double);
+    if (adv || door) lines.push('Tickets: ' + [adv ? adv + ' in advance' : '', dbl ? 'bring a friend: ' + dbl + ' for two' : '', door ? door + ' at the door' : ''].filter(Boolean).join(' · ') + ' (Venmo @' + (ev.venmo || 'EVE-community') + ')');
     const rsvp = fmtD(ev.rsvp_deadline);
     if (rsvp) lines.push('RSVP by: ' + rsvp);
     const link = ev.id ? this.shareLinkFor(ev.id) : '';
@@ -3349,6 +3362,10 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
     const val = (n) => (f[n] && f[n].value ? f[n].value.trim() : '');
     const rec = { event_id: sel && sel.id ? sel.id : null, name: val('su_name'), email: val('su_email'),
                   phone: val('su_phone'), party_size: parseInt(val('su_party') || '1', 10) || 1, note: val('su_note') };
+    const ticketEl = f['su_ticket'];
+    const ticket = ticketEl ? (this.state.signupTicket === 'friend' ? 'friend' : 'single') : '';
+    if (ticket) rec.party_size = ticket === 'friend' ? 2 : 1;
+    if (ticket === 'friend') rec.note = 'Bring a friend ticket' + (rec.note ? ' — ' + rec.note : '');
     if (!this.sb || !rec.event_id) { this.setState({ signupError: 'We could not reach the sign-up list. Please email us instead.' }); return; }
     this.setState({ signupError: '' });
     // NOTE: no .select() here — public visitors have insert-but-not-read access to
@@ -3356,7 +3373,7 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
     // PostgREST reject the whole write, which silently dropped sign-ups.
     const { error } = await this.sb.from('signups').insert(rec);
     if (error) { this.setState({ signupError: 'We could not save your sign-up: ' + error.message }); return; }
-    this.setState({ submitted: true, signupError: '', lastPartySize: rec.party_size, lastSignupName: rec.name });
+    this.setState({ submitted: true, signupError: '', lastPartySize: rec.party_size, lastSignupName: rec.name, lastTicket: ticket, signupTicket: 'single' });
     if (this.state.authed) this.loadAll();
   };
 
@@ -3744,10 +3761,9 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
       return dstr + (tstr ? ' · ' + tstr : '') + (ev.location ? ' · ' + ev.location : '');
     };
     const priceOf = (ev) => {
-      const adv = money(ev.price_advance), door = money(ev.price_door);
-      if (adv && door) return { label: adv + ' in advance · ' + door + ' at the door', has: true };
-      if (adv) return { label: adv + ' in advance', has: true };
-      if (door) return { label: door + ' at the door', has: true };
+      const adv = money(ev.price_advance), door = money(ev.price_door), dbl = adv ? money(ev.price_advance_double) : '';
+      const parts = [adv ? adv + ' in advance' : '', dbl ? 'Bring a friend: ' + dbl + ' for two' : '', door ? door + ' at the door' : ''].filter(Boolean);
+      if (parts.length) return { label: parts.join(' · '), has: true };
       return { label: 'Free', has: false };
     };
     const signupsFor = (id) => this.state.signups.filter((s) => s.event_id === id);
@@ -4523,20 +4539,30 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
         const party = this.state.lastPartySize || 1;
         const adv = sel ? parseFloat(sel.price_advance) : NaN;
         const door = sel ? parseFloat(sel.price_door) : NaN;
+        const dbl = sel ? parseFloat(sel.price_advance_double) : NaN;
         const hasAdv = !isNaN(adv) && adv > 0;
         const hasDoor = !isNaN(door) && door > 0;
+        const hasDbl = hasAdv && !isNaN(dbl) && dbl > 0;
+        const isFriend = hasDbl && this.state.lastTicket === 'friend';
         const fmt = (n) => '$' + (n % 1 === 0 ? n : n.toFixed(2));
         return {
+          pickTicket: (e) => this.setState({ signupTicket: e.target.value }),
+          ticketSingle: this.state.signupTicket !== 'friend',
+          ticketFriend: this.state.signupTicket === 'friend',
+          selectedHasFriend: hasDbl,
+          selectedNoFriend: !hasDbl,
+          selectedSinglePrice: hasAdv ? fmt(adv) : '',
+          selectedFriendPrice: hasDbl ? fmt(dbl) + ' for two' : '',
           payHasPrice: !!sel && (hasAdv || hasDoor),
           payNoPrice: !sel || (!hasAdv && !hasDoor),
           payHasDoor: hasDoor,
-          payAdvanceLabel: (hasAdv ? 'Register in advance' : 'Ticket') + (party > 1 ? ' × ' + party : ''),
-          payAdvanceAmount: hasAdv ? fmt(adv * party) + (party > 1 ? ' total' : ' per person') : (hasDoor ? fmt(door * party) : ''),
+          payAdvanceLabel: isFriend ? 'Bring a friend (2 tickets)' : (hasAdv ? 'Register in advance' : 'Ticket') + (party > 1 ? ' × ' + party : ''),
+          payAdvanceAmount: isFriend ? fmt(dbl) + ' total' : (hasAdv ? fmt(adv * party) + (party > 1 ? ' total' : ' per person') : (hasDoor ? fmt(door * party) : '')),
           payDoorAmount: hasDoor ? fmt(door) + ' per person' : '',
           openVenmo: () => {
             const handle = (sel && sel.venmo) || 'EVE-community';
-            const amt = hasAdv ? adv * party : (hasDoor ? door * party : 0);
-            const noteBits = [(sel && sel.title) || 'EVE event', 'ticket'];
+            const amt = isFriend ? dbl : (hasAdv ? adv * party : (hasDoor ? door * party : 0));
+            const noteBits = [(sel && sel.title) || 'EVE event', isFriend ? 'bring a friend ticket' : 'ticket'];
             if (this.state.lastSignupName) noteBits.push(this.state.lastSignupName);
             if (party > 1) noteBits.push(party + ' people');
             const note = encodeURIComponent(noteBits.join(' — '));
