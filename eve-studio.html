@@ -93,18 +93,22 @@ but for herself.</textarea>
     <!-- POEM -->
     <div class="fields" id="f-event">
       <div class="plabel">Event Flyer</div>
-      <label>EVE presents... (subtitle line)</label>
-      <input id="ev-presents" value="An Evening of Growth &amp; Connection"/>
       <label>Event name</label>
-      <input id="ev-name" value="Your Event Name"/>
+      <input id="ev-name" value="A Pocket Full of Love"/>
       <label>Date</label>
-      <input id="ev-date" value="Saturday, June 14, 2025"/>
+      <input id="ev-date" value="Sunday, January 31, 2027"/>
       <label>Time</label>
-      <input id="ev-time" value="6:00 PM — 9:00 PM"/>
+      <input id="ev-time" value="5:00 PM — 8:00 PM"/>
       <label>Location</label>
-      <input id="ev-location" value="The Venue Name, City"/>
+      <input id="ev-location" value="Love Potion Library"/>
+      <label>Address</label>
+      <input id="ev-address" value="284 Noe Street, San Francisco"/>
       <label>Description (2–3 sentences)</label>
-      <textarea id="ev-desc" rows="3">Join us for an unforgettable evening designed for women who are ready to grow, connect, and thrive together. Come as you are — leave inspired.</textarea>
+      <textarea id="ev-desc" rows="4">Start the new year with a night of kind words, making hand-decorated affirmation cards for yourself and for someone new.</textarea>
+      <label>Instagram line</label>
+      <input id="ev-igline" value="Follow us on Instagram to stay updated!"/>
+      <label>Instagram handle</label>
+      <input id="ev-ighandle" value="@welcometoeve"/>
       <label>Upload event image</label>
       <input type="file" id="ev-image-upload" accept="image/*" style="color:#DCF2C2;font-size:11px;"/>
       <div class="hint">Image will fill the top half of the flier. Landscape or square images work best.</div>
@@ -161,6 +165,8 @@ to bloom.</textarea>
           <button class="bg-btn" data-color="#8EA86F"><span class="bg-sw" style="background:#8EA86F;"></span>Sage</button>
           <button class="bg-btn" data-color="#DABAF5"><span class="bg-sw" style="background:#DABAF5;"></span>Lilac</button>
           <button class="bg-btn" data-color="#E9CF82"><span class="bg-sw" style="background:#E9CF82;"></span>Gold</button>
+          <button class="bg-btn" data-color="#7F55A8"><span class="bg-sw" style="background:#7F55A8;"></span>Dark lavender</button>
+          <button class="bg-btn" data-color="#846510"><span class="bg-sw" style="background:#846510;"></span>Dark gold</button>
           <button class="bg-btn" data-color="#F7F5EC"><span class="bg-sw" style="background:#F7F5EC;"></span>Ivory</button>
         </div>
       </div>
@@ -240,6 +246,8 @@ to bloom.</textarea>
     <div class="hint">Downloads a full 1080px PNG.</div>
     <button class="savebtn" id="exportbtn" style="background:#DABAF5;color:#2a3d20;margin-top:8px;">Export layout (for Claude)</button>
     <div class="hint">Copies this template's exact layout as code you can paste to Claude to set as the default.</div>
+    <button class="savebtn" id="importbtn" style="background:transparent;border:1px solid #DABAF5;color:#DABAF5;margin-top:8px;">Import layout</button>
+    <div class="hint">Paste an exported layout to load it back in. Photos aren't part of an export.</div>
   </div>
 
   <div class="preview">
@@ -418,14 +426,12 @@ function defaultElements(tab,slide){
       {"img":IMG['leaf'],"type":"floral","name":"Left 10 gold","x":-10,"y":974,"w":199,"rot":90,"alpha":0.85,"flipX":false},
       {"img":IMG['budGreen'],"type":"floral","name":"Left 11 green","x":-10,"y":1061,"w":209,"rot":90,"alpha":0.85,"flipX":false},
       {"img":IMG['bloomLoosePurple'],"type":"floral","name":"Left 12 purple","x":5,"y":1193,"w":189,"rot":90,"alpha":0.85,"flipX":false},
-      {"type":"text","name":"EVE presents","text":"An Evening of Growth & Connection","font":"Radley","size":34,"color":"#DABAF5","italic":true,"x":106,"y":114,"w":860,"align":"center","lineH":1.4},
-      {"type":"text","name":"Event name","text":"Your Event Name","font":"LavenderLullaby","size":100,"color":"#3d4f2e","italic":false,"x":38,"y":140,"w":1000,"align":"center","lineH":1.1},
-      {"type":"floral","name":"Image","x":260,"y":316,"w":560,"rot":0,"alpha":1,"flipX":false,"isImage":true,"border":"#E9CF82"},
-      {"type":"text","name":"Date","text":"Saturday, June 14, 2025","font":"Radley","size":40,"color":"#3d4f2e","italic":false,"x":31,"y":746,"w":1000,"align":"center","lineH":1.3},
-      {"type":"text","name":"Time","text":"6:00 PM \u2014 9:00 PM","font":"Radley","size":32,"color":"#DABAF5","italic":true,"x":40,"y":810,"w":1000,"align":"center","lineH":1.3},
-      {"type":"text","name":"Location","text":"The Venue Name, City","font":"Radley","size":32,"color":"#3d4f2e","italic":false,"x":40,"y":877,"w":1000,"align":"center","lineH":1.3},
-      {"type":"text","name":"Description","text":"Join us for an unforgettable evening designed for women who are ready to grow, connect, and thrive together. Come as you are \u2014 leave inspired.","font":"Radley","size":29,"color":"#3d4f2e","italic":true,"x":207,"y":947,"w":680,"align":"center","lineH":1.6},
-      {"img":IMG['logo'],"type":"floral","name":"EVE logo","x":447,"y":1166,"w":190,"rot":0,"alpha":1,"flipX":false},
+      {"type":"text","name":"Event name","text":"A Pocket Full of Love","font":"LavenderLullaby","size":81,"color":"#3d4f2e","italic":false,"x":42,"y":83,"w":1000,"align":"center","lineH":1.1},
+      {"type":"floral","name":"Image","x":260,"y":215,"w":560,"rot":0,"alpha":1,"flipX":false,"isImage":true,"border":"#E9CF82"},
+      {"type":"text","name":"Date","text":"Sunday, January 31, 2027","font":"Radley","size":40,"color":"#3d4f2e","italic":false,"x":39,"y":641,"w":1000,"align":"center","lineH":1.3},
+      {"type":"text","name":"Time","text":"5:00 PM — 8:00 PM","font":"Radley","size":32,"color":"#7F55A8","italic":true,"x":42,"y":703,"w":1000,"align":"center","lineH":1.3},
+      {"type":"text","name":"Location","text":"Love Potion Library","font":"Radley","size":32,"color":"#3d4f2e","italic":false,"x":372,"y":752,"w":339,"align":"center","lineH":1.3},
+      {"type":"text","name":"Description","text":"Start the new year with a night of kind words, making hand-decorated affirmation cards for yourself and for someone new.","font":"Radley","size":32,"color":"#3d4f2e","italic":true,"x":216,"y":860,"w":648,"align":"center","lineH":1.6},
       {"img":IMG['budPurple'],"type":"floral","name":"Bud on stem (purple)","x":859,"y":-42,"w":221,"rot":-85,"alpha":0.85,"flipX":false},
       {"img":IMG['bloomLoose'],"type":"floral","name":"Loose bloom","x":878,"y":82,"w":183,"rot":-88,"alpha":0.85,"flipX":false},
       {"img":IMG['bloomStemGreen'],"type":"floral","name":"Bloom on stem (green)","x":853,"y":179,"w":210,"rot":-78,"alpha":0.85,"flipX":false},
@@ -437,7 +443,10 @@ function defaultElements(tab,slide){
       {"img":IMG['budGreen'],"type":"floral","name":"Bud on stem (green)","x":876,"y":841,"w":193,"rot":-82,"alpha":0.85,"flipX":false},
       {"img":IMG['bloomLoosePurple'],"type":"floral","name":"Loose bloom (purple)","x":884,"y":964,"w":176,"rot":-95,"alpha":0.85,"flipX":false},
       {"img":IMG['bloomStem'],"type":"floral","name":"Bloom on stem","x":863,"y":1063,"w":208,"rot":-78,"alpha":0.85,"flipX":false},
-      {"img":IMG['leafGreen'],"type":"floral","name":"Leaf sprig (green)","x":867,"y":1180,"w":206,"rot":-92,"alpha":0.85,"flipX":false}
+      {"img":IMG['leafGreen'],"type":"floral","name":"Leaf sprig (green)","x":867,"y":1180,"w":206,"rot":-92,"alpha":0.85,"flipX":false},
+      {"type":"text","name":"Address","text":"284 Noe Street, San Francisco","font":"Radley","size":30,"color":"#3d4f2e","italic":false,"x":236,"y":800,"w":600,"align":"center","lineH":1.3},
+      {"type":"text","name":"Instagram line","text":"Follow us on Instagram to stay updated!","font":"LavenderLullaby","size":42,"color":"#8EA86F","italic":false,"x":108,"y":1227,"w":872,"align":"center","lineH":1.3},
+      {"type":"text","name":"Instagram handle","text":"@welcometoeve","font":"Radley","size":40,"color":"#846510","italic":false,"x":240,"y":1276,"w":600,"align":"center","lineH":1.3}
     ];
   } else if(tab==='blank'){
     els=[ fl('EVE logo','logo',441,1228,204,0,1) ];
@@ -472,12 +481,14 @@ var fieldSync={
   'p-title':{tab:'poem',name:'Poem title'},
   'p-body':{tab:'poem',name:'Poem body'},
   'p-credit':{tab:'poem',name:'Credit'},
-  'ev-presents':{tab:'event',name:'EVE presents'},
   'ev-name':{tab:'event',name:'Event name'},
   'ev-date':{tab:'event',name:'Date'},
   'ev-time':{tab:'event',name:'Time'},
   'ev-location':{tab:'event',name:'Location'},
-  'ev-desc':{tab:'event',name:'Description'}
+  'ev-address':{tab:'event',name:'Address'},
+  'ev-desc':{tab:'event',name:'Description'},
+  'ev-igline':{tab:'event',name:'Instagram line'},
+  'ev-ighandle':{tab:'event',name:'Instagram handle'}
 };
 function wireFieldSync(){
   Object.keys(fieldSync).forEach(function(id){
@@ -1005,6 +1016,23 @@ imgFileInput.addEventListener('change',function(e){
   };
   reader.readAsDataURL(file);
 });
+document.getElementById('ev-image-upload').addEventListener('change',function(){
+  var file=this.files&&this.files[0]; if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var im=new Image();
+    im.onload=function(){
+      if(!elements['event_0']) elements['event_0']=defaultElements('event',0);
+      var els=elements['event_0'], tgt=null;
+      for(var i=0;i<els.length;i++){ if(els[i].isImage){ tgt=els[i]; break; } }
+      if(tgt){ tgt.img=im; tgt.ratio=undefined; }
+      else els.push({type:'floral',name:'Image',img:im,x:260,y:215,w:560,rot:0,alpha:1,flipX:false,isImage:true,border:'#E9CF82'});
+      updateItemList(); render();
+    };
+    im.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
 document.getElementById('btn-flip').addEventListener('click',function(){
   if(selectedIdx<0)return;
   var el=getEls()[selectedIdx]; if(el.type!=='floral')return;
@@ -1022,6 +1050,7 @@ document.getElementById('border-btns').addEventListener('click',function(e){
   render();
 });
 
+function escHtml(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function updateItemList(){
   var list=document.getElementById('item-list'),els=getEls();
   list.innerHTML='';
@@ -1029,7 +1058,7 @@ function updateItemList(){
     var row=document.createElement('div');
     row.className='item-row'+(i===selectedIdx?' selected':'');
     var dotCls='item-dot'+(el.type==='text'?' text-dot':el.type==='divider'?' div-dot':'')+(i===selectedIdx?' sel':'');
-    row.innerHTML='<div class="'+dotCls+'"></div><span>'+el.name+'</span>';
+    row.innerHTML='<div class="'+dotCls+'"></div><span>'+escHtml(el.name)+'</span>';
     row.addEventListener('click',function(){selectedIdx=i;updateSelControls();render();});
     list.appendChild(row);
   });
@@ -1068,11 +1097,11 @@ function buildTipsNav(){
 function buildTipsEditor(){
   var area=document.getElementById('tips-editor'),s=currentSlide;
   if(s===0){
-    area.innerHTML='<label>Series label</label><input id="ts-sl" value="'+tips[0].seriesLabel+'"/>'
-      +'<label>Title</label><input id="ts-ti" value="'+tips[0].title+'"/>'
-      +'<label>Bullet 1</label><input id="ts-b0" value="'+tips[0].bullets[0]+'"/>'
-      +'<label>Bullet 2</label><input id="ts-b1" value="'+tips[0].bullets[1]+'"/>'
-      +'<label>Bullet 3</label><input id="ts-b2" value="'+tips[0].bullets[2]+'"/>';
+    area.innerHTML='<label>Series label</label><input id="ts-sl" value="'+escHtml(tips[0].seriesLabel)+'"/>'
+      +'<label>Title</label><input id="ts-ti" value="'+escHtml(tips[0].title)+'"/>'
+      +'<label>Bullet 1</label><input id="ts-b0" value="'+escHtml(tips[0].bullets[0])+'"/>'
+      +'<label>Bullet 2</label><input id="ts-b1" value="'+escHtml(tips[0].bullets[1])+'"/>'
+      +'<label>Bullet 3</label><input id="ts-b2" value="'+escHtml(tips[0].bullets[2])+'"/>';
     function syncTips0(){
       tips[0].seriesLabel=document.getElementById('ts-sl').value;
       tips[0].title=document.getElementById('ts-ti').value;
@@ -1093,9 +1122,9 @@ function buildTipsEditor(){
     }
     ['ts-sl','ts-ti','ts-b0','ts-b1','ts-b2'].forEach(function(id){document.getElementById(id).oninput=syncTips0;});
   } else {
-    area.innerHTML='<label>Number</label><input id="ts-num" value="'+tips[s].num+'"/>'
-      +'<label>Tip title</label><input id="ts-ttl" value="'+tips[s].tipTitle+'"/>'
-      +'<label>Body</label><textarea id="ts-bod" rows="4">'+tips[s].body+'</textarea>';
+    area.innerHTML='<label>Number</label><input id="ts-num" value="'+escHtml(tips[s].num)+'"/>'
+      +'<label>Tip title</label><input id="ts-ttl" value="'+escHtml(tips[s].tipTitle)+'"/>'
+      +'<label>Body</label><textarea id="ts-bod" rows="4">'+escHtml(tips[s].body)+'</textarea>';
     function syncTip(){
       tips[s].num=document.getElementById('ts-num').value;
       tips[s].tipTitle=document.getElementById('ts-ttl').value;
@@ -1280,6 +1309,7 @@ function exportLayout(){
   var parts=els.map(function(el){
     var o={};
     for(var p in el){ if(!el.hasOwnProperty(p) || p==='img') continue; o[p]=el[p]; }
+    if(el.isImage && el.img && el.img.naturalWidth) o.ratio=el.img.naturalHeight/el.img.naturalWidth;
     var s=JSON.stringify(o);
     if(el.type==='floral' && !el.isImage){
       var k=keyForImg(el.img);
@@ -1288,7 +1318,7 @@ function exportLayout(){
     return '  '+s;
   });
   var label=(currentTab==='tips')?(currentTab+' slide '+(currentSlide+1)):currentTab;
-  return '// EVE layout export — '+label+'\n[\n'+parts.join(',\n')+'\n]';
+  return '// EVE layout export — '+label+' | background '+(bgColors[ekey()]||'#F7F5EC')+'\n[\n'+parts.join(',\n')+'\n]';
 }
 
 document.getElementById('exportbtn').addEventListener('click',function(){
@@ -1326,6 +1356,130 @@ document.getElementById('exportbtn').addEventListener('click',function(){
   box.appendChild(ttl); box.appendChild(sub); box.appendChild(ta); box.appendChild(row);
   ov.appendChild(box); document.body.appendChild(ov);
   ta.focus(); ta.select();
+});
+
+// ── IMPORT LAYOUT (paste an export back in) ─────────────────────────
+// Returns {tab,slide,bg,els} or throws an Error with a readable message.
+function parseLayout(src){
+  src=String(src||'').replace(/^\uFEFF/,'').trim();
+  if(!src) throw new Error('Paste an exported layout first.');
+  var a=src.indexOf('['), b=src.lastIndexOf(']');
+  var head=a>0?src.slice(0,a):'';
+  if(a<0||b<a) throw new Error('This looks incomplete. Copy the whole export, from the first line to the last ].');
+  var body=src.slice(a,b+1).replace(/\{\s*"img"\s*:\s*IMG\[['\u2018\u2019]([\w-]+)['\u2018\u2019]\]\s*,/g,'{"imgKey":"$1",');
+  var arr;
+  try{ arr=JSON.parse(body); }
+  catch(e){ throw new Error('This layout can\u2019t be read. Copy the export again without changing it, then paste it here.'); }
+  if(!arr.length) throw new Error('This layout is empty.');
+  var tab=currentTab, slide=currentSlide, m=head.match(/layout export\s*\S\s*(\w+)(?:\s+slide\s+(\d+))?/i);
+  if(m && tabIds.indexOf(m[1])>=0){ tab=m[1]; slide=(tab==='tips'&&m[2])?parseInt(m[2],10)-1:0; }
+  if(tab==='tips' && !tips[slide]) throw new Error('That carousel slide doesn\u2019t exist in this studio.');
+  var bg=head.match(/background\s+(#[0-9a-f]{6})/i);
+  var hex=/^#[0-9a-f]{3,8}$/i;
+  function num(o,k,d){
+    var v=o[k];
+    if(typeof v==='number' && isFinite(v)) return v;
+    if(d!==undefined && v===undefined) return d;
+    throw new Error('One of the elements ('+(o.name||o.type||'unnamed')+') is missing its '+k+' value.');
+  }
+  var els=arr.map(function(o){
+    if(!o || ['floral','text','panel','divider'].indexOf(o.type)<0) throw new Error('This layout has an element the studio doesn\u2019t recognize.');
+    var el={};
+    for(var p in o){ if(o.hasOwnProperty(p) && p!=='imgKey' && p!=='img') el[p]=o[p]; }
+    el.name=String(o.name||o.type);
+    el.x=num(o,'x'); el.y=num(o,'y'); el.w=num(o,'w');
+    if(o.type==='text'){
+      el.text=String(o.text==null?'':o.text); el.size=num(o,'size'); el.lineH=num(o,'lineH',1.45);
+      if(!hex.test(o.color)) el.color=DARK;
+    } else if(o.type==='panel'){ el.h=num(o,'h'); }
+    else if(o.type==='floral'){
+      el.rot=num(o,'rot',0); el.alpha=num(o,'alpha',1); el.flipX=!!o.flipX;
+      if(o.isImage){ el.img=null; }
+      else {
+        if(!IMG.hasOwnProperty(o.imgKey) || !IMG[o.imgKey]) throw new Error('This layout uses a flower the studio doesn\u2019t have ('+(o.imgKey||'unknown')+').');
+        el.img=IMG[o.imgKey];
+      }
+    }
+    return el;
+  });
+  if(tab==='event') nameLooseEventText(els);
+  return {tab:tab,slide:slide,bg:bg?bg[1]:null,els:els};
+}
+// Older flyer exports call the address and Instagram lines just "Text"; name them so the side fields work.
+function nameLooseEventText(els){
+  function claim(name,re){
+    for(var i=0;i<els.length;i++) if(els[i].name===name) return;
+    for(i=0;i<els.length;i++) if(els[i].type==='text'&&els[i].name==='Text'&&re.test(els[i].text)){ els[i].name=name; return; }
+  }
+  claim('Instagram handle',/^\s*@\S+\s*$/);
+  claim('Instagram line',/instagram/i);
+  claim('Address',/^\s*\d+\s+\S+/);
+}
+function applyLayout(L){
+  var key=L.tab+'_'+L.slide, old=elements[key]||[];
+  // keep photos already uploaded to this template, matched in order
+  var photos=old.filter(function(e){return e.isImage&&e.img;}).map(function(e){return e.img;});
+  L.els.forEach(function(e){ if(e.isImage&&photos.length){ e.img=photos.shift(); e.ratio=undefined; } });
+  elements[key]=L.els;
+  if(L.bg) bgColors[key]=L.bg;
+  function textOf(n){ for(var i=0;i<L.els.length;i++) if(L.els[i].type==='text'&&L.els[i].name===n) return L.els[i].text; return null; }
+  Object.keys(fieldSync).forEach(function(id){
+    var inp=document.getElementById(id);
+    if(inp && fieldSync[id].tab===L.tab) inp.value=textOf(fieldSync[id].name)||'';
+  });
+  if(L.tab==='tips'){
+    var t=tips[L.slide], v;
+    if(L.slide===0){
+      if((v=textOf('Series label'))!=null) t.seriesLabel=v;
+      if((v=textOf('Title'))!=null) t.title=v;
+      for(var i=0;i<3;i++) if((v=textOf('Bullet '+(i+1)))!=null) t.bullets[i]=v.replace(/^\s*[\u2014\u2013-]+\s*/,'');
+    } else {
+      if((v=textOf('Slide number'))!=null) t.num=v;
+      if((v=textOf('Tip title'))!=null) t.tipTitle=v;
+      if((v=textOf('Body text'))!=null) t.body=v;
+    }
+  }
+  document.getElementById('tab-'+L.tab).click();
+  if(L.tab==='tips'){ currentSlide=L.slide; buildTipsNav(); updateItemList(); render(); }
+  window.scrollTo(0,0); // bring the loaded design into view
+}
+document.getElementById('importbtn').addEventListener('click',function(){
+  var ov=document.createElement('div');
+  ov.id='import-dialog';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(20,30,15,0.8);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;';
+  var box=document.createElement('div');
+  box.style.cssText='background:#2a3d20;border:1px solid #8EA86F;border-radius:12px;padding:18px;max-width:640px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,0.5);';
+  var ttl=document.createElement('div');
+  ttl.textContent='Import a layout';
+  ttl.style.cssText="font-family:'LavenderLullaby',cursive;font-size:30px;color:#DCF2C2;margin-bottom:8px;";
+  var sub=document.createElement('div');
+  sub.textContent='Paste an export below. It replaces what\u2019s on that template now, so export your current version first if you want to keep it.';
+  sub.style.cssText='font-size:12px;color:#DCF2C2;opacity:0.7;margin-bottom:10px;line-height:1.5;';
+  var ta=document.createElement('textarea');
+  ta.setAttribute('aria-label','Exported layout');
+  ta.setAttribute('autocapitalize','off'); ta.setAttribute('autocorrect','off'); ta.spellcheck=false;
+  ta.style.cssText='width:100%;height:240px;font-family:monospace;font-size:16px;padding:10px;border-radius:8px;border:1px solid rgba(142,168,111,0.5);background:rgba(255,255,255,0.06);color:#DCF2C2;resize:vertical;';
+  var err=document.createElement('div');
+  err.setAttribute('role','alert');
+  err.style.cssText='font-size:12px;color:#F0DC6A;line-height:1.5;margin-top:8px;min-height:18px;';
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px;margin-top:6px;';
+  var go=document.createElement('button');
+  go.textContent='Load layout'; go.className='savebtn'; go.style.marginTop='0';
+  var closeb=document.createElement('button');
+  closeb.textContent='Cancel'; closeb.className='savebtn';
+  closeb.style.cssText='margin-top:0;background:transparent;border:1px solid #8EA86F;color:#DCF2C2;';
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  go.addEventListener('click',function(){
+    var L;
+    try{ L=parseLayout(ta.value); }catch(e){ err.textContent=e.message; return; }
+    close(); applyLayout(L);
+  });
+  closeb.addEventListener('click',close);
+  row.appendChild(go); row.appendChild(closeb);
+  [ttl,sub,ta,err,row].forEach(function(n){ box.appendChild(n); });
+  ov.appendChild(box); document.body.appendChild(ov);
+  ta.focus();
 });
 
 // ── PRINT EXPORT (Event Flyer → 4.25×5.5″ @ 300 DPI) ────────────────
