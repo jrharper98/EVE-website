@@ -321,11 +321,11 @@
 <!-- ===================== NAV ===================== -->
 
 <sc-if value="{{ showEventBar }}">
-<div sc-camel-on-click="{{ goEvents }}" style="background:#EFE4FA; cursor:pointer; text-align:center; padding:10px 20px; font-size:14px; letter-spacing:.02em; display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;">
+<div sc-camel-on-click="{{ barClick }}" style="background:#EFE4FA; cursor:pointer; text-align:center; padding:10px 20px; font-size:14px; letter-spacing:.02em; display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;">
   <span style="text-transform:uppercase; letter-spacing:.2em; font-size:11px; color:#6f8a55;">Next gathering</span>
   <span style="color:#4a6134; font-style:italic;">{{ barTitle }}</span>
   <span style="color:#6f8a55;">· {{ barDate }}</span>
-  <span style="background:#8EA86F; color:#fff; border-radius:999px; padding:6px 16px; font-size:12px; letter-spacing:.06em;">Reserve your spot →</span>
+  <span style="background:#8EA86F; color:#fff; border-radius:999px; padding:6px 16px; font-size:12px; letter-spacing:.06em;">{{ barCta }}</span>
 </div>
 </sc-if>
 <div style="position:sticky; top:0; z-index:50; background:rgba(251,249,243,.92); backdrop-filter:blur(8px); border-bottom:1px solid #ECE7D8;">
@@ -536,7 +536,7 @@
         <sc-if value="{{ featuredHasPrice }}">
           <div style="margin:0 0 28px; font-size:15px; color:#3d4f2e;"><strong style="color:#8a6f2a;">{{ featuredPrice }}</strong></div>
         </sc-if>
-        <div><span sc-camel-on-click="{{ featuredSignup }}" style="display:inline-block; padding:16px 34px; background:#8EA86F; color:#fff; border-radius:999px; font-size:15px; letter-spacing:.08em; cursor:pointer;">Sign up for this event</span></div>
+        <div><span sc-camel-on-click="{{ featuredSignup }}" style="display:inline-block; padding:16px 34px; background:#8EA86F; color:#fff; border-radius:999px; font-size:15px; letter-spacing:.08em; cursor:pointer;">{{ featuredSignupLabel }}</span></div>
       </div>
       <div class="eve-featured-media" style="position:relative; min-height:420px; padding:36px 0 36px 40px;">
         <sc-if value="{{ featuredHasImage }}">
@@ -749,7 +749,7 @@
           </sc-if>
         </div>
         <div style="text-align:center;">
-          <span sc-camel-on-click="{{ item.signup }}" style="display:inline-block; padding:14px 30px; background:#8EA86F; color:#fff; border-radius:999px; font-size:14px; letter-spacing:.08em; cursor:pointer; white-space:nowrap;">Sign up →</span>
+          <span sc-camel-on-click="{{ item.signup }}" style="display:inline-block; padding:14px 30px; background:#8EA86F; color:#fff; border-radius:999px; font-size:14px; letter-spacing:.08em; cursor:pointer; white-space:nowrap;">{{ item.signupLabel }}</span>
         </div>
       </div>
     </sc-for>
@@ -2385,6 +2385,12 @@
         </div>
       </div>
       <div style="background:#F7F5EC; border:1px solid #E4D3A0; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
+        <label style="display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#B8974A;">Registration link (optional)
+          <input class="eve-in" type="url" inputmode="url" autocapitalize="off" data-field="registration_url" sc-camel-on-input="{{ editEventDraft }}" value="{{ evDraft.registration_url }}" placeholder="https://lu.ma/…" style="display:block; width:100%; margin-top:6px; border:1px solid #E4D3A0; border-radius:8px; background:#fff; font-size:14px; color:#3d4f2e; padding:10px 8px; text-transform:none; letter-spacing:normal;">
+        </label>
+        <div style="font-size:12px; color:#6a6a55; font-style:italic; margin-top:8px; line-height:1.5;">For partner or Luma events. When this is filled in, every sign-up button for this event opens this link (labeled &ldquo;Get tickets&rdquo;) instead of the Venmo form. Leave blank to use our own sign-up form.</div>
+      </div>
+      <div style="background:#F7F5EC; border:1px solid #E4D3A0; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
         <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#B8974A; margin-bottom:10px;">Event image</div>
         <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
           <sc-if value="{{ evHasImage }}">
@@ -2429,7 +2435,8 @@
               <div style="font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#8EA86F; white-space:nowrap;">{{ s.partyLabel }}</div>
             </div>
           </sc-for>
-          <div style="font-size:12px; color:#9a9a86; font-style:italic; margin-top:10px;">These sync live from the public sign-up form.</div>
+          <sc-if value="{{ evHasExtReg }}"><div style="font-size:12px; color:#7d5ea6; font-style:italic; margin-top:10px;">This event uses an outside registration link, so guests register there and won&rsquo;t appear in this list.</div></sc-if>
+          <sc-if value="{{ evNoExtReg }}"><div style="font-size:12px; color:#9a9a86; font-style:italic; margin-top:10px;">These sync live from the public sign-up form.</div></sc-if>
         </div>
       </sc-if>
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -2697,8 +2704,8 @@ class Component extends DCLogic {
   toDbExpense(x){ return { date: x.date || null, vendor: x.vendor, amount: parseFloat(x.amount) || 0, category: x.category, pay_method: x.payMethod, note: x.note, receipt_url: x.receipt_url || null }; }
   toDbIncome(x){ return { type: x.type, source: x.source, amount: parseFloat(x.amount) || 0, date: x.date || null, note: x.note, receipt_url: x.receipt_url || null }; }
   // ---- events / signups ----
-  mapEvent(r){ return { id: r.id, title: r.title || '', category: r.category || 'Learn & Grow', description: r.description || '', event_date: r.event_date || '', start_time: r.start_time || '', end_time: r.end_time || '', location: r.location || '', location_detail: r.location_detail || '', capacity: r.capacity == null ? '' : String(r.capacity), price_advance: r.price_advance == null ? '' : String(r.price_advance), price_door: r.price_door == null ? '' : String(r.price_door), price_advance_double: r.price_advance_double == null ? '' : String(r.price_advance_double), has_dbl_col: Object.prototype.hasOwnProperty.call(r, 'price_advance_double'), venmo: r.venmo || 'EVE-community', rsvp_deadline: r.rsvp_deadline || '', image_url: r.image_url || '', status: r.status || 'draft' }; }
-  toDbEvent(e){ const o = { title: e.title, category: e.category, description: e.description, event_date: e.event_date || null, start_time: e.start_time, end_time: e.end_time, location: e.location, location_detail: e.location_detail, capacity: e.capacity === '' ? null : (parseInt(e.capacity, 10) || null), price_advance: e.price_advance === '' ? null : (parseFloat(e.price_advance) || 0), price_door: e.price_door === '' ? null : (parseFloat(e.price_door) || 0), venmo: e.venmo || 'EVE-community', rsvp_deadline: e.rsvp_deadline || null, image_url: e.image_url || '', status: e.status || 'draft', updated_at: new Date().toISOString() }; if (e.has_dbl_col || (e.price_advance_double !== '' && e.price_advance_double != null)) o.price_advance_double = (e.price_advance_double === '' || e.price_advance_double == null) ? null : (parseFloat(e.price_advance_double) || 0); return o; }
+  mapEvent(r){ return { id: r.id, title: r.title || '', category: r.category || 'Learn & Grow', description: r.description || '', event_date: r.event_date || '', start_time: r.start_time || '', end_time: r.end_time || '', location: r.location || '', location_detail: r.location_detail || '', capacity: r.capacity == null ? '' : String(r.capacity), price_advance: r.price_advance == null ? '' : String(r.price_advance), price_door: r.price_door == null ? '' : String(r.price_door), price_advance_double: r.price_advance_double == null ? '' : String(r.price_advance_double), registration_url: r.registration_url || '', has_reg_col: Object.prototype.hasOwnProperty.call(r, 'registration_url'), has_dbl_col: Object.prototype.hasOwnProperty.call(r, 'price_advance_double'), venmo: r.venmo || 'EVE-community', rsvp_deadline: r.rsvp_deadline || '', image_url: r.image_url || '', status: r.status || 'draft' }; }
+  toDbEvent(e){ const o = { title: e.title, category: e.category, description: e.description, event_date: e.event_date || null, start_time: e.start_time, end_time: e.end_time, location: e.location, location_detail: e.location_detail, capacity: e.capacity === '' ? null : (parseInt(e.capacity, 10) || null), price_advance: e.price_advance === '' ? null : (parseFloat(e.price_advance) || 0), price_door: e.price_door === '' ? null : (parseFloat(e.price_door) || 0), venmo: e.venmo || 'EVE-community', rsvp_deadline: e.rsvp_deadline || null, image_url: e.image_url || '', status: e.status || 'draft', updated_at: new Date().toISOString() }; if (e.has_dbl_col || (e.price_advance_double !== '' && e.price_advance_double != null)) o.price_advance_double = (e.price_advance_double === '' || e.price_advance_double == null) ? null : (parseFloat(e.price_advance_double) || 0); if (e.has_reg_col || (e.registration_url && e.registration_url.trim())) o.registration_url = this.cleanRegUrl(e.registration_url) || null; return o; }
   mapSignup(r){ return { id: r.id, event_id: r.event_id, name: r.name || '', email: r.email || '', phone: r.phone || '', party_size: r.party_size == null ? 1 : r.party_size, note: r.note || '', attended: r.attended !== false, created_at: r.created_at }; }
 
   async loadAll() {
@@ -2886,7 +2893,24 @@ class Component extends DCLogic {
     const ev = (this.state.events || []).find((e) => e.status === 'published' && String(e.id) === key);
     if (!ev) return;
     this._pendingEvent = null;
+    const reg = this.cleanRegUrl(ev.registration_url);
+    if (reg && !this.state.authed) { window.location.href = reg; return; }
     this.setState({ page: 'events', modal: 'event', selected: { ...ev, when: this.eventWhen(ev) }, submitted: false, signupError: '' });
+  }
+
+  // ---- external registration (Luma / partner ticketing) ----
+  // Accepts "lu.ma/abc" or a full https link; anything else (e.g. javascript:) is dropped.
+  cleanRegUrl(u) {
+    let v = String(u || '').trim();
+    if (!v) return '';
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v.replace(/^\/+/, '');
+    return /^https?:\/\/[^\s]+\.[^\s]+/i.test(v) ? v : '';
+  }
+  openRegistration(u) {
+    const url = this.cleanRegUrl(u);
+    if (!url) return;
+    const w = window.open(url, '_blank');
+    if (w) { try { w.opener = null; } catch (e) {} } else { window.location.href = url; }
   }
 
   doLogin = async (e) => {
@@ -3222,7 +3246,7 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
   EVENT_CATEGORIES = ['Learn & Grow', 'Luxury & Pampering', 'Career & Networking'];
   blankEvent() {
     return { id: null, title: '', category: 'Learn & Grow', description: '', event_date: '', start_time: '', end_time: '',
-             location: '', location_detail: '', capacity: '', price_advance: '', price_door: '', price_advance_double: '', venmo: 'EVE-community',
+             location: '', location_detail: '', capacity: '', price_advance: '', price_door: '', price_advance_double: '', registration_url: '', venmo: 'EVE-community',
              rsvp_deadline: '', image_url: '', status: 'draft' };
   }
   newEvent = () => this.setState({ modal: 'eventedit', eventDraft: this.blankEvent() });
@@ -3312,10 +3336,11 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
     const where = [ev.location, ev.location_detail].filter(Boolean).join(', ');
     if (where) lines.push('Where: ' + where);
     const adv = money(ev.price_advance), door = money(ev.price_door), dbl = money(ev.price_advance_double);
-    if (adv || door) lines.push('Tickets: ' + [adv ? adv + ' in advance' : '', dbl ? 'bring a friend: ' + dbl + ' for two' : '', door ? door + ' at the door' : ''].filter(Boolean).join(' · ') + ' (Venmo @' + (ev.venmo || 'EVE-community') + ')');
+    if (adv || door) lines.push('Tickets: ' + [adv ? adv + ' in advance' : '', dbl ? 'bring a friend: ' + dbl + ' for two' : '', door ? door + ' at the door' : ''].filter(Boolean).join(' · ') + (this.cleanRegUrl(ev.registration_url) ? '' : ' (Venmo @' + (ev.venmo || 'EVE-community') + ')'));
     const rsvp = fmtD(ev.rsvp_deadline);
     if (rsvp) lines.push('RSVP by: ' + rsvp);
     const link = ev.id ? this.shareLinkFor(ev.id) : '';
+    const regLink = this.cleanRegUrl(ev.registration_url);
     const title = ev.title || 'our next gathering';
     let subject, body;
     if (kind === 'manual') {
@@ -3330,7 +3355,7 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
       subject = 'New EVE gathering: ' + title;
       body = 'Hi lovely,\n\nWe\'re so excited to share our next gathering — ' + title + '!\n\n'
         + (ev.description ? ev.description.trim() + '\n\n' : '')
-        + lines.join('\n') + (link ? '\n\nReserve your spot: ' + link : '')
+        + lines.join('\n') + (regLink ? '\n\nGet tickets: ' + regLink : (link ? '\n\nReserve your spot: ' + link : ''))
         + '\n\nWe hope to see you there!\n\nWith love,\nRené & Ashley\nEVE';
     }
     return { kind, title, count: emails.length, emails, subject, body, copied: '' };
@@ -3777,7 +3802,11 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
                priceLabel: pr.label, hasPrice: pr.has,
                locationLine: ev.location + (ev.location_detail ? ' · ' + ev.location_detail : ''),
                hasImage: !!ev.image_url, imageSrc: ev.image_url || '',
-               signup: () => this.setState({ modal: 'event', selected: { ...ev, when: eWhen(ev) }, submitted: false, signupError: '' }) };
+               hasExtReg: !!this.cleanRegUrl(ev.registration_url),
+               signupLabel: this.cleanRegUrl(ev.registration_url) ? 'Get tickets ↗' : 'Sign up →',
+               signup: () => (this.cleanRegUrl(ev.registration_url)
+                 ? this.openRegistration(ev.registration_url)
+                 : this.setState({ modal: 'event', selected: { ...ev, when: eWhen(ev) }, submitted: false, signupError: '' })) };
     };
     const publishedEvents = this.state.events.filter((e) => e.status === 'published')
       .slice().sort((a, b) => (a.event_date || '9999').localeCompare(b.event_date || '9999'));
@@ -4457,6 +4486,9 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
       featuredNoImage: !(nextEvent && nextEvent.image_url),
       featuredImage: (nextEvent && nextEvent.image_url) || '',
       featuredSignup: () => { if (nextEvent) nextEvent.signup(); },
+      featuredSignupLabel: nextEvent && nextEvent.hasExtReg ? 'Get tickets ↗' : 'Sign up for this event',
+      barClick: () => { if (nextEvent && nextEvent.hasExtReg) nextEvent.signup(); else this.nav('events')(); },
+      barCta: nextEvent && nextEvent.hasExtReg ? 'Get tickets ↗' : 'Reserve your spot →',
 
       // ===== Events: portal =====
       dashEvents: this.state.dashView === 'events',
@@ -4475,6 +4507,8 @@ prevCMonth = () => this.setState((s) => { let y = s.ccalYear, m = s.ccalMonth - 
       evHeaderBg: edCat ? edCat.bg : '#F3ECFA',
       evIsExisting: !!(ed && ed.id),
       evIsPublished: !!(ed && ed.status === 'published'),
+      evHasExtReg: !!(ed && this.cleanRegUrl(ed.registration_url)),
+      evNoExtReg: !(ed && this.cleanRegUrl(ed.registration_url)),
       evHasImage: !!(ed && ed.image_url),
       evNoImage: !(ed && ed.image_url),
       evImageSrc: (ed && ed.image_url) || '',
