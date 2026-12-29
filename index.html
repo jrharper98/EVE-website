@@ -283,8 +283,8 @@
   }
   /* ===== phone / upright tablet: home page tightening (Dec 2026) ===== */
   @keyframes eveStrip {
-    from { transform: translateX(-242px); }
-    to   { transform: translateX(2662px); }
+    from { transform: translateX(2662px); }
+    to   { transform: translateX(-242px); }
   }
   @keyframes eveQuoteM {
     0%      { transform: translate(0px, -50%) scale(1); opacity: 1; z-index: 3; }
@@ -303,7 +303,7 @@
     .eve-hero-grid { padding-top: 22px !important; padding-bottom: 28px !important; gap: 22px !important; }
     .eve-hero-h1 { font-size: 58px !important; line-height: .95 !important; }
 
-    /* hero photos: a strip of photos drifting left to right, small gaps.
+    /* hero photos: a strip of photos drifting right to left, small gaps.
        Each photo travels the same loop with its own delay, so the strip never has a seam. */
     .eve-carousel-wrap { height: auto !important; display: block !important; margin: 0 -20px !important; }
     .eve-carousel { max-width: none !important; width: 100% !important; height: 300px !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
@@ -331,6 +331,7 @@
     .eve-gather-head { margin-bottom: 22px !important; }
     .eve-gather-tiles { gap: 16px !important; grid-template-columns: 1fr !important; }
     .eve-gather-tiles > div > div { padding: 22px 20px 24px !important; }
+    .eve-gather-tiles h3 { font-size: 46px !important; }
 
     /* why EVE: smaller type, less height */
     .eve-why-inner { padding: 40px 24px !important; }
@@ -351,7 +352,11 @@
     .eve-pillars-inner > div:last-child { margin-top: 16px !important; padding: 18px 20px !important; }
 
     /* reviews: horizontal on phones too — one quote centred, neighbours peeking at the sides */
-    .eve-quote-stage { height: 330px !important; overflow: hidden; }
+    .eve-reviews-inner { padding-top: 36px !important; padding-bottom: 28px !important; }
+    .eve-reviews-inner > h2 { margin-bottom: 10px !important; }
+    .eve-reviews-rating { margin-bottom: 12px !important; }
+    .eve-reviews-rating > div:last-child { margin-top: 8px !important; }
+    .eve-quote-stage { height: 280px !important; overflow: hidden; }
     .eve-quote { left: 50% !important; right: auto !important; width: 280px !important; margin-left: -140px !important; animation-name: eveQuoteM !important; }
 
     /* next gathering: tighter */
